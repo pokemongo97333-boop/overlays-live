@@ -1,0 +1,70 @@
+@font-face { font-family: Ov; src: local("Segoe UI"), local("Arial"); }
+.w { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; border-radius: 34px; padding: 18px 22px;
+  font-family: "Segoe UI", "Trebuchet MS", Arial, sans-serif; color: #fff; overflow: hidden; display: flex; flex-direction: column; }
+.w .titre { text-align: center; font-size: 34px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; line-height: 1.05; margin-bottom: 10px; }
+.w .ph { position: relative; border-radius: 50%; overflow: hidden; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 900; box-sizing: border-box; }
+.w .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.w .nom { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-size: 26px; }
+.w .nom.grand { font-size: 36px; }
+.w .val { font-size: 22px; font-weight: 700; opacity: .9; }
+
+/* podium */
+.w-top3 .podium { flex: 1; display: flex; justify-content: center; align-items: flex-end; gap: 18px; }
+.w-top3 .place { position: relative; display: flex; flex-direction: column; align-items: center; width: 210px; }
+.w-top3 .p1 { order: 2; margin-bottom: 20px; } .w-top3 .p2 { order: 1; } .w-top3 .p3 { order: 3; }
+.w-top3 .rang { margin-top: -22px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 24px; }
+.w .couronne { font-size: 46px; line-height: 1; margin-bottom: -8px; z-index: 3; filter: drop-shadow(0 0 8px rgba(255, 200, 60, .8)); }
+.w .couronne.grande { font-size: 70px; margin-bottom: -18px; }
+.w-meilleur .seul { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+/* liste */
+.w-classement .liste { display: flex; flex-direction: column; gap: 10px; }
+.w-classement .ligne { display: flex; align-items: center; gap: 14px; height: 56px; padding: 0 12px; border-radius: 28px; }
+.w-classement .num { width: 34px; text-align: center; font-weight: 900; font-size: 28px; }
+.w-classement .nom { flex: 1; }
+/* compteur / dernier / texte */
+.w-compteur, .w-dernier, .w-texte { justify-content: center; }
+.compteur { display: flex; align-items: center; gap: 20px; }
+.compteur .ico { font-size: 64px; }
+.compteur .gros { font-size: 64px; font-weight: 900; line-height: 1; }
+.compteur .lib, .dernier .lib { font-size: 24px; font-weight: 700; opacity: .85; text-transform: uppercase; letter-spacing: 1px; }
+.dernier { display: flex; align-items: center; gap: 20px; }
+.dernier > div:last-child { min-width: 0; flex: 1; }
+.dernier .detail { font-size: 24px; display: flex; align-items: center; gap: 8px; }
+.dernier .detail img { width: 34px; height: 34px; }
+.texte { text-align: center; font-size: 44px; font-weight: 900; }
+
+/* thèmes : toutes les couleurs viennent de variables (réglables dans le panneau) */
+.w { background: var(--fond); border: 5px solid var(--bord); box-shadow: 0 0 30px var(--lueur), inset 0 0 24px var(--lueur2); color: var(--texte); }
+.w .titre { color: var(--titre); text-shadow: 0 0 12px var(--lueur); }
+.w .ph { background: var(--fondPh); color: var(--accent); border: 5px solid var(--accent); }
+.w .p2 .ph { border-color: var(--argent); } .w .p3 .ph { border-color: var(--bronze); }
+.w .rang { background: var(--accent); color: var(--fondPlein); } .w .p2 .rang { background: var(--argent); } .w .p3 .rang { background: var(--bronze); }
+.w .ligne { background: var(--ligne); } .w .ligne.r1 { background: var(--ligne1); }
+.w .num, .w .gros { color: var(--accent); text-shadow: 0 0 14px var(--lueur); }
+.theme-neon .ph { box-shadow: 0 0 16px var(--accent); }
+.theme-verre { border-width: 3px; backdrop-filter: blur(8px); text-shadow: 0 2px 6px rgba(0, 0, 0, .5); box-shadow: none; }
+.theme-sans { border: none; box-shadow: none; text-shadow: 0 0 6px #000, 0 2px 4px #000; }
+.theme-sans .titre, .theme-sans .gros, .theme-sans .num { text-shadow: 0 0 6px #000, 0 2px 4px #000; }
+
+/* ---- style HUD (slashs blancs, X, marque XOXO) ---- */
+.theme-hud { border-radius: 0; border: 2px solid var(--bord); box-shadow: none; font-family: Bahnschrift, "DIN Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 34px 100%, 0 calc(100% - 34px)); padding: 22px 26px 20px; }
+.theme-hud .titre { text-align: left; letter-spacing: 5px; font-weight: 700; font-size: 32px; text-shadow: none; display: flex; align-items: center; gap: 12px; padding-right: 90px; }
+.theme-hud .titre .sl { color: var(--accent); letter-spacing: -2px; font-weight: 900; }
+.theme-hud .nom, .theme-hud .lib, .theme-hud .gros, .theme-hud .num { letter-spacing: 2px; text-transform: uppercase; }
+.theme-hud .ph { border-radius: 0; border-width: 3px; clip-path: polygon(0 0, 78% 0, 100% 22%, 100% 100%, 22% 100%, 0 78%); }
+.theme-hud .rang { border-radius: 0; transform: skewX(-12deg); }
+.theme-hud .ligne { border-radius: 0; border-left: 4px solid var(--accent); clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
+.theme-hud .couronne { display: none; }
+.theme-hud .texte { letter-spacing: 8px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 18px; }
+.theme-hud .texte .sl { color: var(--accent); letter-spacing: -3px; }
+.hud { position: absolute; pointer-events: none; }
+.hud.coin { width: 34px; height: 34px; border: 0 solid var(--bord); }
+.hud.c1 { left: 6px; top: 6px; border-left-width: 6px; border-top-width: 6px; }
+.hud.c3 { right: 6px; bottom: 6px; border-right-width: 6px; border-bottom-width: 6px; }
+.hud.biseau1 { right: -2px; top: 15px; width: 52px; height: 2px; background: var(--bord); transform: rotate(45deg); transform-origin: right; }
+.hud.biseau2 { left: -2px; bottom: 15px; width: 52px; height: 2px; background: var(--bord); transform: rotate(45deg); transform-origin: left; }
+.hud.slashs { right: 54px; top: 14px; height: 24px; width: 120px; background: repeating-linear-gradient(-60deg, var(--bord) 0 4px, transparent 4px 13px); opacity: .55; }
+.hud.marque { right: 22px; bottom: 10px; font: 700 18px Bahnschrift, "Arial Narrow", sans-serif; letter-spacing: 6px; color: var(--accent); }
+.hud.x { left: 22px; bottom: 8px; font: 700 18px Bahnschrift, Arial, sans-serif; letter-spacing: 10px; color: var(--bord); opacity: .7; }
+.hud.barre { left: 26px; top: 0; width: 90px; height: 6px; background: var(--accent); }

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Overlay</title>
+<link rel="stylesheet" href="widgets.css">
+<style>
+html, body { margin: 0; background: transparent; overflow: hidden; }
+#toile { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+.boite { position: absolute; }
+.boite .w { transition: opacity .4s; }
+</style></head>
+<body>
+<div id="toile"></div>
+<script src="widgets.js"></script>
+<script>
+// Overlay à mettre dans LIVE Studio (source Lien, 1080 x 1920, fond transparent).
+// ?d=nom = une autre disposition ; ?seul=ID = un seul overlay (pour le placer à la main).
+const P = new URLSearchParams(location.search), NOM = P.get("d") || "principale", SEUL = P.get("seul");
+const toile = document.getElementById("toile");
+let dispo = { widgets: [] }, etat = null;
+function adapter() { const s = Math.min(innerWidth / 1080, innerHeight / 1920); toile.style.transform = `scale(${s})`; }
+function dessiner() {
+  const ws = (dispo.widgets || []).filter(w => !w.cache && (!SEUL || w.id === SEUL));
+  const ids = new Set(ws.map(w => w.id));
+  for (const b of [...toile.children]) if (!ids.has(b.dataset.id)) b.remove();
+  ws.forEach((w, i) => {
+    let b = toile.querySelector(`[data-id="${w.id}"]`);
+    if (!b) { b = document.createElement("div"); b.className = "boite"; b.dataset.id = w.id; toile.appendChild(b); }
+    Object.assign(b.style, SEUL ? { left: 0, top: 0, width: "1080px", height: "1920px" } : { left: w.x + "px", top: w.y + "px", width: w.l + "px", height: w.h + "px" });
+    b.style.zIndex = i + 1;
+    Widgets.rendre(b, w, etat, dispo.marque || "XOXO");
+  });
+}
+function brancher() {
+  const ws = new WebSocket(`ws://${location.host}`);
+  ws.onmessage = m => { const o = JSON.parse(m.data); if (o.type === "dispositions") dispo = o.dispositions[NOM] || { widgets: [] }; if (o.type === "etat") etat = o; dessiner(); };
+  ws.onclose = () => setTimeout(brancher, 2000);
+}
+addEventListener("resize", () => { adapter(); dessiner(); });
+adapter(); brancher();
+</script>
+</body></html>

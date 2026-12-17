@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "notes": "Bouton Mise à jour automatique ; le contenu ne sort plus des modules",
+ "fichiers": [
+  "serveur.js",
+  "maj.js",
+  "lanceur.js",
+  "package.json",
+  "LISEZMOI.txt",
+  "public/overlay.html",
+  "public/panneau.html",
+  "public/widgets.css",
+  "public/widgets.js"
+ ]
+}

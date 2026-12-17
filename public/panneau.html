@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Overlays du live — panneau</title>
+<link rel="stylesheet" href="widgets.css">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #15121c; color: #eee; font: 14px "Segoe UI", Arial, sans-serif; }
+header { height: 56px; display: flex; white-space: nowrap; overflow-x: auto; align-items: center; gap: 12px; padding: 0 14px; background: #221d2e; border-bottom: 1px solid #3a3250; }
+header h1 { font-size: 16px; white-space: nowrap; margin: 0 8px 0 0; color: #ffd77a; }
+.pastille { padding: 4px 10px; border-radius: 20px; font-weight: 700; background: #553; } .pastille.ok { background: #1f7a45; } .pastille.non { background: #7a2a2a; }
+input, select, button { font: inherit; color: #eee; background: #2f2840; border: 1px solid #4a4064; border-radius: 6px; padding: 5px 8px; }
+button { cursor: pointer; } button:hover { background: #40375a; } button.prim { background: #7a5a12; border-color: #c99a2e; }
+main { position: absolute; top: 56px; left: 0; right: 0; bottom: 0; display: flex; }
+#gauche { width: 210px; padding: 12px; border-right: 1px solid #3a3250; overflow: auto; }
+#gauche h3, #droite h3 { margin: 4px 0 8px; font-size: 13px; text-transform: uppercase; color: #b9a6e0; letter-spacing: 1px; }
+#gauche button { display: block; width: 100%; margin-bottom: 6px; text-align: left; }
+#centre { flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; background: repeating-conic-gradient(#1b1724 0 25%, #201b2b 0 50%) 0 0/24px 24px; }
+#scene { position: relative; width: 1080px; height: 1920px; transform-origin: 0 0; background: #000 center/cover no-repeat; outline: 2px solid #4a4064; }
+#cadreScene { position: absolute; }
+.boite { position: absolute; cursor: move; }
+.boite.sel { outline: 4px dashed #ffd77a; outline-offset: 4px; }
+.boite.cache { opacity: .25; }
+.poignee { position: absolute; right: -14px; bottom: -14px; width: 28px; height: 28px; background: #ffd77a; border-radius: 50%; cursor: nwse-resize; display: none; }
+.boite.sel .poignee { display: block; }
+.zone { position: absolute; z-index: 999; background: rgba(255, 40, 40, .22); border: 2px dashed rgba(255, 80, 80, .7); pointer-events: none; color: #ffb0b0; font-size: 26px; display: flex; align-items: center; justify-content: center; }
+#droite { width: 300px; padding: 12px; border-left: 1px solid #3a3250; overflow: auto; }
+.champ { margin-bottom: 10px; } .champ label { display: block; font-size: 12px; color: #b9a6e0; margin-bottom: 3px; }
+.champ input[type=text], .champ select, .champ input[type=number] { width: 100%; }
+.rangee { display: flex; gap: 6px; flex-wrap: wrap; }
+#lien { width: 280px; }
+.aide { font-size: 12px; color: #a59cba; line-height: 1.45; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; } td { padding: 3px 4px; border-bottom: 1px solid #2f2840; } td:last-child { text-align: right; }
+.onglets button.on { background: #7a5a12; }
+.couleurs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.pastilleC { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: #ccc; cursor: pointer; }
+.pastilleC input { width: 44px; height: 34px; padding: 0; border: 2px solid #4a4064; border-radius: 8px; background: none; cursor: pointer; }
+#maj.dispo { background: #2e7d32; color: #fff; animation: clign 1.2s infinite; }
+@keyframes clign { 50% { filter: brightness(1.4); } }
+</style></head>
+<body>
+<header>
+  <h1>✨ Overlays du live</h1>
+  <span id="statut" class="pastille">…</span>
+  <span>Compte TikTok @</span><input id="compte" size="16" placeholder="ton.pseudo"><button id="okCompte">Connecter</button>
+  <span style="margin-left:14px">Disposition</span><select id="dispos"></select><button id="nouv" title="Nouvelle disposition">＋</button><button id="suppr" title="Supprimer cette disposition">🗑</button>
+  <span style="margin-left:14px">Lien LIVE Studio</span><input id="lien" readonly><button id="copier">Copier</button>
+  <button id="maj" title="Télécharger la dernière version">🔄 Mise à jour</button>
+</header>
+<main>
+  <div id="gauche">
+    <h3>Ajouter un overlay</h3>
+    <div id="ajouts"></div>
+    <h3 style="margin-top:18px">Modèles tout prêts</h3>
+    <button id="modJeux">🎮 Jeux + caméra en haut</button>
+    <button id="modHud">✕ Jeux + caméra, style HUD XOXO</button>
+    <h3 style="margin-top:18px">Ta marque (style HUD)</h3>
+    <input id="marque" style="width:100%" placeholder="XOXO">
+    <h3 style="margin-top:18px">Affichage</h3>
+    <label><input type="checkbox" id="exemple" checked> Données d'exemple</label><br>
+    <label><input type="checkbox" id="zones" checked> Zones cachées par TikTok</label><br><br>
+    <button id="btnFond">🖼️ Image du retour…</button><input type="file" id="fond" accept="image/*" hidden>
+    <button id="sansFond">Enlever l'image</button>
+    <p class="aide">Mets une capture d'écran de ton live comme fond pour placer tes overlays au bon endroit (elle reste sur ce PC, elle n'apparaît pas dans le live).</p>
+    <p class="aide">Glisse un overlay pour le déplacer, tire le rond jaune pour l'agrandir. Tout est enregistré tout seul et bouge en direct dans LIVE Studio.</p>
+  </div>
+  <div id="centre"><div id="cadreScene"><div id="scene"></div></div></div>
+  <div id="droite">
+    <div class="onglets rangee" style="margin-bottom:12px"><button id="oReglages" class="on">Réglages</button><button id="oStats">Mes stats</button></div>
+    <div id="pReglages"><p class="aide">Clique sur un overlay pour le régler.</p></div>
+    <div id="pStats" hidden></div>
+  </div>
+</main>
+<script src="widgets.js"></script>
+<script>
+const W = Widgets, $ = id => document.getElementById(id);
+let dispositions = {}, nom = localStorage.getItem("dispo") || "principale", etat = null, sel = null, echelle = 0.4;
+const scene = $("scene"), cadre = $("cadreScene");
+const dispo = () => (dispositions[nom] = dispositions[nom] || { widgets: [] });
+const donnees = () => ($("exemple").checked || !etat ? W.exemple() : etat);
+
+// ---------- mise à l'échelle de la scène 1080 x 1920 ----------
+function adapter() {
+  const c = $("centre"); echelle = Math.min((c.clientWidth - 30) / 1080, (c.clientHeight - 30) / 1920);
+  scene.style.transform = `scale(${echelle})`; cadre.style.width = 1080 * echelle + "px"; cadre.style.height = 1920 * echelle + "px";
+}
+addEventListener("resize", () => { adapter(); dessiner(); });
+
+// ---------- dessin ----------
+function zones() {
+  scene.querySelectorAll(".zone").forEach(z => z.remove());
+  if (!$("zones").checked) return;
+  for (const [x, y, l, h, t] of [[0, 0, 1080, 120, "pseudo, spectateurs"], [0, 1500, 1080, 420, "commentaires et cadeaux"]]) {
+    const z = document.createElement("div"); z.className = "zone"; Object.assign(z.style, { left: x + "px", top: y + "px", width: l + "px", height: h + "px" }); z.textContent = t; scene.appendChild(z);
+  }
+}
+function dessiner() {
+  const ws = dispo().widgets, ids = new Set(ws.map(w => w.id));
+  scene.querySelectorAll(".boite").forEach(b => { if (!ids.has(b.dataset.id)) b.remove(); });
+  ws.forEach((w, i) => {
+    let b = scene.querySelector(`.boite[data-id="${w.id}"]`);
+    if (!b) {
+      b = document.createElement("div"); b.className = "boite"; b.dataset.id = w.id;
+      b.innerHTML = '<div class="contenu" style="position:absolute;inset:0"></div><div class="poignee"></div>';
+      scene.appendChild(b); attacher(b);
+    }
+    Object.assign(b.style, { left: w.x + "px", top: w.y + "px", width: w.l + "px", height: w.h + "px", zIndex: i + 1 });
+    b.classList.toggle("sel", w.id === sel); b.classList.toggle("cache", !!w.cache);
+    W.rendre(b.firstChild, w, donnees(), dispo().marque || "XOXO");
+  });
+}
+
+// ---------- glisser / agrandir ----------
+function attacher(b) {
+  b.addEventListener("pointerdown", ev => {
+    const w = dispo().widgets.find(x => x.id === b.dataset.id); if (!w) return;
+    choisir(w.id); ev.preventDefault();
+    const agrandir = ev.target.classList.contains("poignee"), x0 = ev.clientX, y0 = ev.clientY, d = { ...w };
+    const bouge = e => {
+      const dx = (e.clientX - x0) / echelle, dy = (e.clientY - y0) / echelle, g = v => Math.round(v / 5) * 5;
+      if (agrandir) { const T = W.TYPES[w.type], r = d.h / d.l; w.l = g(Math.max(80, d.l + dx)); w.h = e.shiftKey ? g(Math.max(40, d.h + dy)) : g(w.l * r); }
+      else { w.x = g(Math.min(1080 - 40, Math.max(-w.l + 40, d.x + dx))); w.y = g(Math.min(1920 - 40, Math.max(-w.h + 40, d.y + dy))); }
+      dessiner(); sauver();
+    };
+    const fin = () => { removeEventListener("pointermove", bouge); removeEventListener("pointerup", fin); proprietes(); };
+    addEventListener("pointermove", bouge); addEventListener("pointerup", fin);
+  });
+}
+scene.addEventListener("pointerdown", e => { if (e.target === scene) { sel = null; dessiner(); proprietes(); } });
+
+// ---------- ajouter / régler ----------
+for (const [type, T] of Object.entries(W.TYPES)) {
+  const b = document.createElement("button"); b.textContent = "＋ " + T.nom;
+  b.onclick = () => {
+    const l = Math.min(T.l, 700), h = Math.round(l * (type === "classement" ? 422 : T.h) / T.l);
+    const w = { id: Math.random().toString(36).slice(2, 9), type, x: Math.round((1080 - l) / 2), y: 300, l, h, theme: "or", ...T.defaut };
+    dispo().widgets.push(w); choisir(w.id); dessiner(); sauver();
+  };
+  $("ajouts").appendChild(b);
+}
+function choisir(id) { sel = id; dessiner(); proprietes(); }
+function opt(o, v) { return Object.entries(o).map(([k, t]) => `<option value="${k}" ${k === v ? "selected" : ""}>${t}</option>`).join(""); }
+function proprietes() {
+  const p = $("pReglages"), w = dispo().widgets.find(x => x.id === sel);
+  if (!w) { p.innerHTML = '<p class="aide">Clique sur un overlay pour le régler.</p>'; return; }
+  const per = { live: "Ce live", jour: "Aujourd'hui", hier: "Hier", semaine: "Cette semaine (depuis lundi)", mois: "Ce mois-ci", total: "Depuis le début" };
+  const crit = { dons: "Cadeaux (donateurs)", likes: "J'aime (tapotage)", messages: "Messages", partages: "Partages" };
+  let h = `<h3>${W.TYPES[w.type].nom}</h3>`;
+  if (["top3", "meilleur", "classement"].includes(w.type)) {
+    h += `<div class="champ"><label>Période</label><select data-k="periode">${opt(per, w.periode)}</select></div>`;
+    h += `<div class="champ"><label>Classer par</label><select data-k="critere">${opt(crit, w.critere)}</select></div>`;
+    if (w.type === "classement") h += `<div class="champ"><label>Nombre de personnes</label><input type="number" min="1" max="10" data-k="n" value="${w.n || 5}"></div>`;
+    if (w.critere === "dons") h += `<div class="champ"><label><input type="checkbox" data-k="montant" ${w.montant ? "checked" : ""}> Montrer le nombre de pièces</label><div class="aide">Conseil : laisse décoché, l'écran remercie sans réclamer d'argent.</div></div>`;
+  }
+  if (w.type === "compteur") h += `<div class="champ"><label>Ce qu'on compte</label><select data-k="metrique">${opt(Object.fromEntries(Object.entries(W.METRIQUES).map(([k, v]) => [k, v[1]])), w.metrique)}</select></div>`;
+  if (w.type === "dernier") h += `<div class="champ"><label>Quoi</label><select data-k="quoi">${opt(W.DERNIERS, w.quoi)}</select></div>`;
+  h += `<div class="champ"><label>Titre ${w.type === "texte" ? "" : "(vide = automatique)"}</label><input type="text" data-k="titre" value="${(w.titre || "").replace(/"/g, "&quot;")}" placeholder="${W.titreAuto({ ...w, titre: "" }).replace(/"/g, "")}"></div>`;
+  h += `<div class="champ"><label>Style</label><select data-k="theme">${opt(Object.fromEntries(Object.entries(W.THEMES).map(([k, t]) => [k, t.nom])), w.theme || "or")}</select></div>`;
+  const base = W.THEMES[w.theme] || W.THEMES.or, cc = { ...base, ...(w.couleurs || {}) };
+  h += `<div class="champ"><label>Couleurs (clique sur une case)</label><div class="couleurs">${Object.entries(W.CHAMPS_COULEUR).map(([k, t]) => `<label class="pastilleC"><input type="color" data-c="${k}" value="${cc[k]}"><span>${t}</span></label>`).join("")}</div>
+    <label style="margin-top:6px">Opacité du fond : <b id="opv">${Math.round(cc.op * 100)} %</b></label><input type="range" min="0" max="100" data-c="op" value="${Math.round(cc.op * 100)}" style="width:100%">
+    <div class="rangee" style="margin-top:4px"><button id="cReset">Couleurs d'origine</button><button id="cTous">Appliquer à tous</button></div></div>`;
+  h += `<div class="champ"><label>Position et taille (sur 1080 × 1920)</label><div class="rangee">x <input type="number" data-k="x" value="${w.x}" style="width:62px"> y <input type="number" data-k="y" value="${w.y}" style="width:62px"></div><div class="rangee" style="margin-top:4px">largeur <input type="number" data-k="l" value="${w.l}" style="width:62px"> hauteur <input type="number" data-k="h" value="${w.h}" style="width:62px"></div></div>`;
+  h += `<div class="champ"><label><input type="checkbox" data-k="cache" ${w.cache ? "checked" : ""}> Masquer dans le live</label></div>`;
+  h += `<div class="rangee"><button id="dessus">Mettre devant</button><button id="dupl">Dupliquer</button><button id="del">Supprimer</button></div>`;
+  h += `<div class="champ" style="margin-top:12px"><label>Lien de cet overlay seul (pour le placer à la main dans LIVE Studio)</label><input type="text" readonly value="${location.origin}/overlay.html?d=${encodeURIComponent(nom)}&seul=${w.id}"></div>`;
+  p.innerHTML = h;
+  p.querySelectorAll("[data-k]").forEach(el => el.addEventListener(el.type === "text" ? "input" : "change", () => {
+    const k = el.dataset.k; w[k] = el.type === "checkbox" ? el.checked : el.type === "number" ? Number(el.value) : el.value;
+    if (k === "theme") { delete w.couleurs; proprietes(); }
+    dessiner(); sauver(); if (["critere"].includes(k)) proprietes();
+  }));
+  p.querySelectorAll("[data-c]").forEach(el => el.addEventListener("input", () => {
+    w.couleurs = w.couleurs || {}; const k = el.dataset.c;
+    w.couleurs[k] = k === "op" ? Number(el.value) / 100 : el.value;
+    if (k === "op") $("opv").textContent = el.value + " %";
+    dessiner(); sauver();
+  }));
+  $("cReset").onclick = () => { delete w.couleurs; dessiner(); sauver(); proprietes(); };
+  $("cTous").onclick = () => { for (const x of dispo().widgets) { x.theme = w.theme; x.couleurs = w.couleurs ? { ...w.couleurs } : undefined; } dessiner(); sauver(); };
+  $("del").onclick = () => { dispo().widgets = dispo().widgets.filter(x => x !== w); sel = null; dessiner(); sauver(); proprietes(); };
+  $("dupl").onclick = () => { const c = { ...w, id: Math.random().toString(36).slice(2, 9), x: w.x + 30, y: w.y + 30 }; dispo().widgets.push(c); choisir(c.id); sauver(); };
+  $("dessus").onclick = () => { const a = dispo().widgets; a.splice(a.indexOf(w), 1); a.push(w); dessiner(); sauver(); };
+}
+addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  const w = dispo().widgets.find(x => x.id === sel); if (!w) return;
+  const pas = e.shiftKey ? 20 : 2;
+  if (e.key === "Delete") { $("del").click(); return; }
+  const m = { ArrowLeft: [-pas, 0], ArrowRight: [pas, 0], ArrowUp: [0, -pas], ArrowDown: [0, pas] }[e.key];
+  if (m) { e.preventDefault(); w.x += m[0]; w.y += m[1]; dessiner(); sauver(); proprietes(); }
+});
+
+// ---------- modèles ----------
+// « Jeux + caméra » : caméra en haut (0-640 px), jeu en dessous. Les overlays restent sur les bords de la caméra
+// (le visage est au centre-droite) et juste au-dessus des commentaires, pour ne cacher ni ta tête ni le jeu.
+const MODELES = {
+  jeux: [
+    { type: "top3", x: 25, y: 130, l: 470, h: 235, periode: "semaine", critere: "dons", theme: "or" },
+    { type: "texte", x: 25, y: 520, l: 470, h: 88, titre: "TON PERSONNAGE", theme: "neon" },
+    { type: "compteur", x: 820, y: 130, l: 235, h: 77, metrique: "abonnes", theme: "verre" },
+    { type: "compteur", x: 820, y: 215, l: 235, h: 77, metrique: "likes", theme: "verre" },
+    { type: "dernier", x: 25, y: 1395, l: 470, h: 118, quoi: "cadeau", theme: "or" },
+  ],
+};
+$("modHud").onclick = () => {
+  if (dispo().widgets.length && !confirm("Remplacer les overlays de cette disposition par le modèle HUD XOXO ?")) return;
+  dispo().widgets = MODELES.jeux.map(w => ({ ...w, theme: "hud", id: Math.random().toString(36).slice(2, 9), ...(w.type === "texte" ? { titre: "liXOXO" } : {}) }));
+  sel = null; scene.querySelectorAll(".boite").forEach(b => b.remove()); dessiner(); sauver(); proprietes();
+};
+$("marque").addEventListener("input", e => { dispo().marque = e.target.value.slice(0, 12); scene.querySelectorAll(".boite").forEach(b => b.firstChild.__html = ""); dessiner(); sauver(); });
+$("modJeux").onclick = () => {
+  if (dispo().widgets.length && !confirm("Remplacer les overlays de cette disposition par le modèle « Jeux + caméra » ?")) return;
+  dispo().widgets = MODELES.jeux.map(w => ({ ...w, id: Math.random().toString(36).slice(2, 9) }));
+  sel = null; scene.querySelectorAll(".boite").forEach(b => b.remove()); dessiner(); sauver(); proprietes();
+};
+
+// ---------- enregistrement ----------
+let minuterie = null;
+function sauver() { clearTimeout(minuterie); minuterie = setTimeout(() => fetch("/api/disposition", { method: "POST", body: JSON.stringify({ nom, disposition: dispo() }) }), 300); }
+function listeDispos() {
+  if (!dispositions[nom]) nom = "principale";
+  $("dispos").innerHTML = Object.keys(dispositions).map(k => `<option ${k === nom ? "selected" : ""}>${k}</option>`).join("");
+  $("lien").value = `${location.origin}/overlay.html${nom === "principale" ? "" : "?d=" + encodeURIComponent(nom)}`;
+  localStorage.setItem("dispo", nom);
+  $("marque").value = dispo().marque || "XOXO";
+}
+$("dispos").onchange = e => { nom = e.target.value; sel = null; listeDispos(); scene.querySelectorAll(".boite").forEach(b => b.remove()); dessiner(); proprietes(); };
+$("nouv").onclick = () => { const n = (prompt("Nom de la nouvelle disposition (ex. : chaine_quiz)") || "").trim().replace(/[^\w-]/g, "_"); if (!n) return; dispositions[n] = { widgets: [] }; nom = n; listeDispos(); sauver(); dessiner(); };
+$("suppr").onclick = () => { if (nom === "principale" || !confirm(`Supprimer la disposition « ${nom} » ?`)) return; fetch("/api/supprimer", { method: "POST", body: JSON.stringify({ nom }) }); delete dispositions[nom]; nom = "principale"; listeDispos(); dessiner(); };
+$("copier").onclick = () => { $("lien").select(); navigator.clipboard?.writeText($("lien").value); };
+$("okCompte").onclick = () => fetch("/api/compte", { method: "POST", body: JSON.stringify({ compte: $("compte").value }) });
+$("exemple").onchange = dessiner; $("zones").onchange = zones;
+$("btnFond").onclick = () => $("fond").click();
+$("fond").onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { scene.style.backgroundImage = `url(${r.result})`; try { localStorage.setItem("fond", r.result); } catch { } }; r.readAsDataURL(f); };
+$("sansFond").onclick = () => { scene.style.backgroundImage = ""; localStorage.removeItem("fond"); };
+if (localStorage.getItem("fond")) scene.style.backgroundImage = `url(${localStorage.getItem("fond")})`;
+
+// ---------- stats ----------
+$("oReglages").onclick = () => { $("pReglages").hidden = false; $("pStats").hidden = true; $("oReglages").classList.add("on"); $("oStats").classList.remove("on"); };
+$("oStats").onclick = () => { $("pReglages").hidden = true; $("pStats").hidden = false; $("oStats").classList.add("on"); $("oReglages").classList.remove("on"); stats(); };
+const nb = n => String(n || 0).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const duree = ms => { const m = Math.round(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`; };
+function stats() {
+  if ($("pStats").hidden || !etat) return;
+  const e = etat, lig = (t, f) => `<tr><td>${t}</td>${["live", "jour", "semaine", "mois", "total"].map(p => `<td>${f(p)}</td>`).join("")}</tr>`;
+  let h = `<h3>Mes stats</h3><table><tr><td></td><td>Live</td><td>Jour</td><td>Sem.</td><td>Mois</td><td>Total</td></tr>`;
+  h += lig("J'aime", p => nb(e.totaux[p].likes)) + lig("Abonnés", p => nb(e.totaux[p].abonnes)) + lig("Partages", p => nb(e.totaux[p].partages)) + lig("Messages", p => nb(e.totaux[p].messages)) + lig("Cadeaux", p => nb(e.totaux[p].cadeaux)) + lig("Pièces", p => nb(e.totaux[p].pieces)) + lig("Personnes", p => nb(e.totaux[p].personnes));
+  h += lig("Lives", p => p === "live" ? "" : nb(e.lives[p].nombre)) + lig("Durée", p => p === "live" ? (e.live.debut ? duree(Date.now() - e.live.debut) : "") : duree(e.lives[p].duree)) + lig("Spect. max", p => p === "live" ? nb(e.live.spectMax) : nb(e.lives[p].spectMax));
+  h += `</table><h3 style="margin-top:16px">Top donateurs de la semaine</h3><table>${(e.classements["semaine:dons"] || []).map((p, i) => `<tr><td>${i + 1}. ${p.nom.replace(/</g, "&lt;")}</td><td>${nb(p.valeur)} 🪙</td></tr>`).join("") || "<tr><td>Personne pour l'instant</td></tr>"}</table>`;
+  h += `<h3 style="margin-top:16px">Top tapoteurs de la semaine</h3><table>${(e.classements["semaine:likes"] || []).map((p, i) => `<tr><td>${i + 1}. ${p.nom.replace(/</g, "&lt;")}</td><td>${nb(p.valeur)} ❤️</td></tr>`).join("") || "<tr><td>Personne pour l'instant</td></tr>"}</table>`;
+  h += `<p class="aide">Ces chiffres restent sur ton PC (dossier « donnees »).</p>`;
+  $("pStats").innerHTML = h;
+}
+
+// ---------- temps réel ----------
+function brancher() {
+  const ws = new WebSocket(`ws://${location.host}`);
+  ws.onmessage = m => {
+    const o = JSON.parse(m.data);
+    if (o.type === "dispositions") { if (!Object.keys(dispositions).length) { dispositions = o.dispositions; listeDispos(); } else for (const k of Object.keys(o.dispositions)) if (!dispositions[k]) dispositions[k] = o.dispositions[k]; }
+    if (o.type === "etat") {
+      etat = o;
+      const s = $("statut"); s.className = "pastille " + (o.connecte ? "ok" : "non"); s.textContent = o.demo ? "Mode démo" : o.connecte ? "● En live" : "Pas en live";
+      if (document.activeElement !== $("compte")) $("compte").value = o.compte || "";
+      stats();
+    }
+    dessiner();
+  };
+  ws.onclose = () => { $("statut").className = "pastille non"; $("statut").textContent = "Appli fermée ?"; setTimeout(brancher, 2000); };
+}
+adapter(); zones(); brancher();
+
+// ---------- mise à jour automatique ----------
+async function verifierMaj() {
+  try { const r = await (await fetch("/api/maj")).json(); window.__maj = r;
+    $("maj").classList.toggle("dispo", !!r.dispo);
+    $("maj").textContent = r.dispo ? "🔄 Nouvelle version !" : "🔄 Mise à jour";
+    $("maj").title = r.erreur ? "Impossible de joindre GitHub" : r.dispo ? `Version ${r.distante} disponible (tu as la ${r.locale})` : `Tu as la dernière version (${r.locale})`;
+  } catch { }
+}
+$("maj").onclick = async () => {
+  await verifierMaj(); const r = window.__maj || {};
+  if (r.erreur === "acces") {
+    const j = prompt("GitHub refuse l'accès au dépôt des mises à jour.\nSi le dépôt est privé, colle ici ton jeton GitHub (il reste sur ce PC) :");
+    if (j) { await fetch("/api/jeton", { method: "POST", body: JSON.stringify({ jeton: j }) }); return $("maj").onclick(); }
+    return;
+  }
+  if (r.erreur) return alert("Impossible de vérifier les mises à jour (Internet ?) :\n" + r.erreur);
+  if (!r.dispo) return alert(`Tu as déjà la dernière version (${r.locale}).`);
+  if (!confirm(`Installer la version ${r.distante} ?${r.notes ? "\n\nNouveautés : " + r.notes : ""}\n\nTes stats et tes dispositions sont gardées.`)) return;
+  $("maj").textContent = "⏳ Installation..."; $("maj").disabled = true;
+  const o = await (await fetch("/api/maj", { method: "POST", body: "{}" })).json().catch(() => ({ ok: false, erreur: "pas de réponse" }));
+  if (!o.ok) { $("maj").disabled = false; verifierMaj(); return alert("La mise à jour a échoué : " + o.erreur); }
+  $("maj").textContent = "✅ Redémarrage...";
+  const attendre = async () => { try { await fetch("/api/maj"); location.reload(); } catch { setTimeout(attendre, 1000); } };
+  setTimeout(attendre, 2500);
+};
+verifierMaj(); setInterval(verifierMaj, 30 * 60 * 1000);
+</script>
+</body></html>

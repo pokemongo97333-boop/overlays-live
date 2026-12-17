@@ -1,0 +1,8 @@
+{
+  "name": "overlays-live",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Overlays du live TikTok : top donateurs, tapoteurs, abonnés, à placer soi-même",
+  "scripts": { "start": "node serveur.js", "demo": "node serveur.js --demo" },
+  "dependencies": { "tiktok-live-connector": "2.6.0", "ws": "^8.18.0" }
+}

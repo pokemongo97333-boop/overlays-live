@@ -1,0 +1,36 @@
+OVERLAYS DU LIVE (top donateurs, tapoteurs, abonnés… avec les photos)
+
+Marche tout seul, sans le voyant. Il faut juste Node.js (le même que pour le voyant).
+
+1. Double-clic sur LANCER_OVERLAYS.bat (la 1re fois il installe ce qu'il faut, 1 minute).
+   Une fenêtre noire s'ouvre (laisse-la ouverte pendant le live) et le panneau s'ouvre dans ton navigateur.
+2. Dans le panneau, en haut : écris ton pseudo TikTok et clique "Connecter".
+   Il se connecte tout seul dès que ton live est lancé (pastille verte "En live").
+3. Ajoute tes overlays (colonne de gauche), glisse-les où tu veux, tire le rond jaune pour les agrandir.
+   À droite : la période (ce live, aujourd'hui, cette semaine, ce mois, depuis le début),
+   classer par cadeaux / j'aime / messages / partages, le titre, le style.
+   Astuce : "Image du retour…" = mets une capture d'écran de ton live en fond pour bien placer.
+4. Dans TikTok LIVE Studio : Sources, +, Lien, colle le "Lien LIVE Studio" du panneau
+   (http://127.0.0.1:21216/overlay.html), taille 1080 x 1920, et mets cette source TOUT EN HAUT de la liste.
+   Le fond est transparent : on ne voit que tes overlays. Ce que tu bouges dans le panneau bouge en direct dans le live.
+
+COULEURS ET STYLES : clique un overlay, puis à droite :
+   - "Style" : Doré, Néon, HUD (XOXO), Verre, Sans fond.
+   - "Couleurs" : clique une case (Fond, Bordure, Titre, Texte, Accent) = palette arc-en-ciel.
+     Le curseur règle la transparence du fond.
+   - "Appliquer à tous" = mêmes couleurs sur tous tes overlays. "Couleurs d'origine" = annuler.
+   À gauche : "Ta marque" = le mot écrit en petit dans le style HUD (XOXO par défaut),
+   et le modèle tout prêt "Jeux + caméra, style HUD XOXO".
+
+MISE À JOUR : bouton "🔄 Mise à jour" en haut à droite du panneau. Il devient vert
+"Nouvelle version !" quand j'en ai poussé une : clique, ça télécharge et ça redémarre tout seul.
+Tes stats, tes photos et tes dispositions (dossier "donnees") sont gardées.
+
+PLUSIEURS CHAÎNES : bouton + à côté de "Disposition" = une autre disposition (ex. chaine_quiz),
+avec son propre lien. Les stats sont celles du compte connecté.
+
+ESSAYER SANS LIVE : ESSAI_DEMO.bat lance de faux spectateurs (stats séparées, dans "donnees_demo").
+
+TES STATS : onglet "Mes stats" du panneau. Tout reste sur ton PC, dans le dossier "donnees"
+(stats.json, photos des donateurs). Ne supprime pas ce dossier si tu veux garder ton classement de la semaine.
+La semaine commence le lundi.
